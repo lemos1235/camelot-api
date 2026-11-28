@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import os
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from camelot_api import config, service
@@ -56,8 +57,20 @@ class EngineConfigTests(unittest.TestCase):
 class EngineServiceTests(unittest.TestCase):
     def setUp(self) -> None:
         config.reset_config()
+        # 固定服务端配置，避免读到开发者本地的 config.toml（例如 fallback_to_stream=false）
+        self._config_patch = patch.object(
+            service,
+            "get_config",
+            return_value=SimpleNamespace(
+                default_engine="combined",
+                default_split_text=False,
+                fallback_to_stream=True,
+            ),
+        )
+        self._config_patch.start()
 
     def tearDown(self) -> None:
+        self._config_patch.stop()
         config.reset_config()
 
     def test_lattice_uses_default_engine_when_unspecified(self) -> None:
