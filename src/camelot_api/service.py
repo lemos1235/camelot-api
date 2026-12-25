@@ -17,6 +17,7 @@ from pathlib import Path
 import camelot
 from fastapi import UploadFile
 
+from . import camelot_patches
 from .config import get_config
 from .errors import AppError, ErrorCode
 from .logger import get_logger
@@ -37,6 +38,8 @@ logger = get_logger("service")
 # PDFium 禁止跨线程并发调用，即使请求处理的是不同文档。
 # 所有 flavor 都经过同一把锁，覆盖自动选择解析器及 stream 回退等路径。
 _extract_lock = threading.Lock()
+
+camelot_patches.apply()
 
 # ---------------------------------------------------------------------------
 # 文件注册表（持久化到 JSON，内存加速查询）
